@@ -17,6 +17,12 @@ def read_csv(file_path: str) -> pd.DataFrame:
     pd.DataFrame: Loaded data.
     """
 
+    data = pd.read_csv(file_path)
+    if data.empty:
+        raise ValueError("The CSV file is empty.")
+    required = {"Feature1", "Feature2", "Target"}
+    if not required.issubset(data.columns):
+        raise ValueError("CSV must contain Feature1, Feature2, and Target columns")
     return data
 
 
@@ -32,6 +38,15 @@ def train_logistic_regression(X: np.array, y: np.array) -> LogisticRegression:
     LogisticRegression: Trained logistic regression model.
     """
 
+    X = np.asarray(X)
+    y = np.asarray(y)
+    if X.ndim != 2 or X.shape[1] != 2:
+        raise ValueError("X must be a 2-dimensional array with two features")
+    if X.shape[0] == 0 or X.shape[0] != y.shape[0]:
+        raise ValueError("X and y must contain the same non-zero number of samples")
+
+    model = LogisticRegression(random_state=42)
+    model.fit(X, y)
     return model
 
 
@@ -47,6 +62,15 @@ def evaluate_model(y_true: np.array, y_pred: np.array) -> dict:
     dict: Evaluation metrics (accuracy, precision, recall, F1-score).
     """
 
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+    if y_true.shape[0] == 0 or y_true.shape != y_pred.shape:
+        raise ValueError("y_true and y_pred must be non-empty arrays with the same shape")
+
+    accuracy = accuracy_score(y_true, y_pred)
+    precision = precision_score(y_true, y_pred, zero_division=0)
+    recall = recall_score(y_true, y_pred, zero_division=0)
+    f1 = f1_score(y_true, y_pred, zero_division=0)
     return {"Accuracy": accuracy, "Precision": precision, "Recall": recall, "F1-Score": f1}
 
 
